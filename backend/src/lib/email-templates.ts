@@ -155,6 +155,8 @@ export function renderDinkHouseEmail(options: DinkHouseEmailOptions): string {
       .email-pad { padding-left: 20px !important; padding-right: 20px !important; }
       .email-heading { font-size: 28px !important; }
       .logo { max-width: 150px !important; }
+      .col { display: block !important; width: 100% !important; max-width: 100% !important; padding-left: 0 !important; padding-right: 0 !important; }
+      .gutter { display: none !important; width: 0 !important; max-height: 0 !important; overflow: hidden !important; }
     }
   </style>
 </head>
@@ -510,6 +512,166 @@ We don't have exact dates yet, and we won't guess. When we lock in a timeline, w
 You're on the list. First word on dates, memberships, and opening events.
 
 Until then, follow along on social for behind-the-scenes from the build.
+
+See you on the courts,
+The Dink House Team
+
+Visit: ${siteUrl}
+Unsubscribe: ${unsubscribeUrl}
+Questions? ${BRAND.supportEmail}
+`;
+}
+
+export const APP_FEATURES_SUBJECT = "Your club. Your community.";
+
+function featureCard(label: string, title: string, body: string): string {
+  return `
+    <p style="margin: 0 0 8px; font-family: ${fontStack()}; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: ${BRAND.lime};">${escapeHtml(label)}</p>
+    <p style="margin: 0 0 8px; font-family: ${displayStack()}; font-size: 22px; letter-spacing: 0.5px; line-height: 1.1; text-transform: uppercase; color: ${BRAND.white};">${escapeHtml(title)}</p>
+    <p style="margin: 0; font-family: ${fontStack()}; font-size: 14px; line-height: 1.55; color: ${BRAND.muted};">${body}</p>
+  `;
+}
+
+function featureRow(left: string, right: string): string {
+  const cell = (inner: string) => `
+    <td class="col" width="48%" valign="top" bgcolor="${BRAND.panel}" style="width: 48%; background-color: ${BRAND.panel}; border-radius: 8px; padding: 18px 18px 20px;">
+      ${inner}
+    </td>
+  `;
+
+  return `
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin: 0 0 16px;">
+      <tr>
+        ${cell(left)}
+        <td class="gutter" width="4%" style="width: 4%; font-size: 0; line-height: 0;">&nbsp;</td>
+        ${cell(right)}
+      </tr>
+    </table>
+  `;
+}
+
+/**
+ * Waitlist feature email for The Dink House app.
+ * Same payload as the waitlist update: first name, site, unsubscribe link.
+ */
+export function generateAppFeaturesEmailHTML(
+  data: WaitlistUpdateEmailData,
+): string {
+  const siteUrl = origin(data.site_url || BRAND.defaultSiteUrl);
+  const firstName = escapeHtml(data.first_name);
+  const unsubscribeUrl = data.unsubscribe_url
+    ? escapeHtml(data.unsubscribe_url)
+    : `${siteUrl}/unsubscribe`;
+
+  const bodyHtml = `
+    <p style="margin: 0 0 16px; font-family: ${fontStack()}; font-size: 16px; line-height: 1.6; color: ${BRAND.white};">
+      Hi ${firstName},
+    </p>
+    <p style="margin: 0 0 8px; font-family: ${fontStack()}; font-size: 16px; line-height: 1.6; color: ${BRAND.white};">
+      Court time is only the start. The Dink House app is how the club actually runs — reserve a court, find a game, get better, and stay with the players you play with.
+    </p>
+    <p style="margin: 0 0 20px; font-family: ${fontStack()}; font-size: 16px; line-height: 1.6; color: ${BRAND.white};">
+      More than court bookings. Your pickleball community, all in one place.
+    </p>
+    ${featureRow(
+      featureCard(
+        "Learn",
+        "Level up",
+        "Narrated lessons on the court, from your first serve to advanced doubles: drops, teamwork, and stacking. Each week, six moments and one question — what's your shot?",
+      ),
+      featureCard(
+        "Chat",
+        "Find a game",
+        "Message a player or start a group and line up a fourth. Friends, open play, and club news stay in the same place as the conversation.",
+      ),
+    )}
+    ${featureRow(
+      featureCard(
+        "Buy & sell",
+        "Player to player",
+        "Paddles, bags, shoes, apparel, and balls. Posting is free. You pay each other directly, and you can search by brand, model, and size.",
+      ),
+      featureCard(
+        "Book",
+        "On court, fast",
+        "Reserve a court in a few taps. Join open play, clinics, leagues, and events. Check in at the desk, and find a nearby tournament when you want a partner.",
+      ),
+    )}
+    <p style="margin: 4px 0 0; font-family: ${fontStack()}; font-size: 15px; line-height: 1.6; color: ${BRAND.white};">
+      Members book further ahead and pay less for court time. The app is also how members get in.
+    </p>
+    ${panel(
+      `<p style="margin: 0; font-family: ${fontStack()}; font-size: 15px; line-height: 1.6; color: ${BRAND.white};">DHL is the club's own rating, from 2.0 to 5.0. It learns from the score of every doubles game you play at The Dink House, so a close game still moves your level. It sits on your home screen, and it is how you get into games that fit.</p>`,
+      "Your level, on the home screen",
+    )}
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin: 8px 0 24px; background-color: ${BRAND.lime};">
+      <tr>
+        <td style="padding: 22px 24px; text-align: center;">
+          <p style="margin: 0 0 8px; font-family: ${displayStack()}; font-size: 22px; letter-spacing: 1px; color: ${BRAND.black}; text-transform: uppercase;">
+            Built by players, for players
+          </p>
+          <p style="margin: 0; font-family: ${fontStack()}; font-size: 15px; line-height: 1.5; color: ${BRAND.black};">
+            The app opens with the club. You're already on the list, so you hear first.
+          </p>
+        </td>
+      </tr>
+    </table>
+    <p style="margin: 8px 0 0; font-family: ${fontStack()}; font-size: 16px; line-height: 1.6; color: ${BRAND.white};">
+      See you on the courts,<br />
+      <strong style="color: ${BRAND.lime};">The Dink House Team</strong>
+    </p>
+    <p style="margin: 28px 0 0; font-family: ${fontStack()}; font-size: 12px; line-height: 1.5; color: ${BRAND.muted};">
+      Don't want these updates? <a href="${unsubscribeUrl}" style="color: ${BRAND.lime}; text-decoration: none;">Unsubscribe</a>
+    </p>
+  `;
+
+  return renderDinkHouseEmail({
+    siteUrl,
+    preheader:
+      "Book a court, learn the game, find a partner, and trade gear — one app for the whole club.",
+    eyebrow: "The Dink House app",
+    heading: "Your club. Your community.",
+    bodyHtml,
+    cta: { label: "Visit The Dink House", href: siteUrl },
+  });
+}
+
+export function generateAppFeaturesEmailText(
+  data: WaitlistUpdateEmailData,
+): string {
+  const siteUrl = origin(data.site_url || BRAND.defaultSiteUrl);
+  const unsubscribeUrl = data.unsubscribe_url || `${siteUrl}/unsubscribe`;
+
+  return `THE DINK HOUSE
+${BRAND.tagline}
+
+YOUR CLUB. YOUR COMMUNITY.
+
+Hi ${data.first_name},
+
+Court time is only the start. The Dink House app is how the club actually runs — reserve a court, find a game, get better, and stay with the players you play with.
+
+More than court bookings. Your pickleball community, all in one place.
+
+LEARN — LEVEL UP
+Narrated lessons on the court, from your first serve to advanced doubles: drops, teamwork, and stacking. Each week, six moments and one question — what's your shot?
+
+CHAT — FIND A GAME
+Message a player or start a group and line up a fourth. Friends, open play, and club news stay in the same place as the conversation.
+
+BUY & SELL — PLAYER TO PLAYER
+Paddles, bags, shoes, apparel, and balls. Posting is free. You pay each other directly, and you can search by brand, model, and size.
+
+BOOK — ON COURT, FAST
+Reserve a court in a few taps. Join open play, clinics, leagues, and events. Check in at the desk, and find a nearby tournament when you want a partner.
+
+Members book further ahead and pay less for court time. The app is also how members get in.
+
+YOUR LEVEL, ON THE HOME SCREEN
+DHL is the club's own rating, from 2.0 to 5.0. It learns from the score of every doubles game you play at The Dink House, so a close game still moves your level. It sits on your home screen, and it is how you get into games that fit.
+
+Built by players, for players.
+The app opens with the club. You're already on the list, so you hear first.
 
 See you on the courts,
 The Dink House Team

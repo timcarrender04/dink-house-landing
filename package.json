@@ -82,6 +82,7 @@
     "typescript": "5.6.3"
   },
   "overrides": {
-    "postcss": "$postcss"
+    "postcss": "$postcss",
+    "effect": "3.22.5"
   }
 }

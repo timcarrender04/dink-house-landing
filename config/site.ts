@@ -42,6 +42,10 @@ export const siteConfig = {
       href: "/ambassadors",
     },
     {
+      label: "OPEN PLAY",
+      href: "/open-play",
+    },
+    {
       label: "CAMPAIGN",
       href: "/campaign",
     },
@@ -66,6 +70,10 @@ export const siteConfig = {
     {
       label: "DHL",
       href: "/dhl",
+    },
+    {
+      label: "Open play",
+      href: "/open-play",
     },
     {
       label: "Campaign",
