@@ -30,6 +30,10 @@ export const siteConfig = {
     //   href: "/shop",
     // },
     {
+      label: "OPEN PLAY",
+      href: "/open-play",
+    },
+    {
       label: "MILITARY PT",
       href: "/military",
     },
@@ -59,6 +63,10 @@ export const siteConfig = {
     },
   ],
   navMenuItems: [
+    {
+      label: "Open play",
+      href: "/open-play",
+    },
     {
       label: "Military PT",
       href: "/military",
