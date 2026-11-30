@@ -1,20 +1,9 @@
 import { useState } from "react";
 import { Button } from "@heroui/button";
 import { Input } from "@heroui/input";
-
-import { BACKEND_URL } from "@/lib/ambassadors";
+import { useRouter } from "next/router";
 
 import type { OpenPlaySpots } from "./hoodies";
-
-function formatPhoneNumber(value: string) {
-  const cleaned = value.replace(/\D/g, "").slice(0, 10);
-
-  if (cleaned.length <= 3) return cleaned;
-  if (cleaned.length <= 6)
-    return `(${cleaned.slice(0, 3)}) ${cleaned.slice(3)}`;
-
-  return `(${cleaned.slice(0, 3)}) ${cleaned.slice(3, 6)}-${cleaned.slice(6, 10)}`;
-}
 
 export function OpenPlaySignupForm({
   spots,
@@ -23,10 +12,8 @@ export function OpenPlaySignupForm({
   spots: OpenPlaySpots | null;
   onSignedUp: () => void;
 }) {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
+  const router = useRouter();
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -46,21 +33,22 @@ export function OpenPlaySignupForm({
     setPending(true);
 
     try {
-      const response = await fetch(`${BACKEND_URL}/api/open-play-volunteers`, {
+      const response = await fetch("/api/open-play-volunteers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firstName,
-          lastName,
-          email,
-          phone,
-          _honeypot: honeypot,
-        }),
+        body: JSON.stringify({ email, _honeypot: honeypot }),
       });
       const data = (await response.json().catch(() => ({}))) as {
         success?: boolean;
         message?: string;
+        code?: string;
       };
+
+      if (data.code === "unbound") {
+        await router.push("/test");
+
+        return;
+      }
 
       if (!response.ok || !data.success) {
         setError(data.message || "That didn't go through. Try again.");
@@ -102,38 +90,14 @@ export function OpenPlaySignupForm({
         onChange={(event) => setHoneypot(event.target.value)}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          isRequired
-          label="First name"
-          value={firstName}
-          variant="bordered"
-          onValueChange={setFirstName}
-        />
-        <Input
-          isRequired
-          label="Last name"
-          value={lastName}
-          variant="bordered"
-          onValueChange={setLastName}
-        />
-        <Input
-          isRequired
-          label="Email"
-          type="email"
-          value={email}
-          variant="bordered"
-          onValueChange={setEmail}
-        />
-        <Input
-          isRequired
-          label="Phone"
-          type="tel"
-          value={phone}
-          variant="bordered"
-          onValueChange={(value) => setPhone(formatPhoneNumber(value))}
-        />
-      </div>
+      <Input
+        isRequired
+        label="Email on your app account"
+        type="email"
+        value={email}
+        variant="bordered"
+        onValueChange={setEmail}
+      />
 
       {error ? <p className="text-sm text-red-400">{error}</p> : null}
 

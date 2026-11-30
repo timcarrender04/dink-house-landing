@@ -1,7 +1,5 @@
 import type { GetServerSideProps } from "next";
 
-import { Button } from "@heroui/button";
-import NextLink from "next/link";
 import { useState } from "react";
 
 import { OpenPlaySignupForm } from "@/components/open-play/signup-form";
@@ -23,7 +21,6 @@ export default function OpenPlayHoodiePage({
   spots: OpenPlaySpots | null;
 }) {
   const [spots, setSpots] = useState(initialSpots);
-  const [downloaded, setDownloaded] = useState<boolean | null>(null);
   const spotsLabel = spots
     ? spots.full
       ? "Full"
@@ -45,8 +42,8 @@ export default function OpenPlayHoodiePage({
           </h1>
           <p className="max-w-xl text-base leading-7 text-default-500 sm:text-lg">
             Ten players help test open play check-in and the paddle stack.
-            Sign up here, then pick your hoodie in the app. The session date
-            is still TBA.
+            Sign up with the email on your app account, then pick your hoodie
+            in the app. The session date is still TBA.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -76,68 +73,35 @@ export default function OpenPlayHoodiePage({
         id="signup"
       >
         <h2 className="mb-2 text-3xl font-bold sm:text-4xl">
-          Have you downloaded the{" "}
-          <span className="text-dink-lime">app?</span>
+          Use the email on your{" "}
+          <span className="text-dink-lime">app account</span>
         </h2>
         <p className="mb-8 text-default-500">
-          The hoodie is chosen in the app, after you sign in with the email
-          you leave here.
+          We look that email up. If it isn&apos;t tied to the app yet,
+          you&apos;ll go to the tester page to get it.
         </p>
-        <div className="mb-8 flex flex-wrap gap-3">
-          <Button
-            className={`h-12 px-8 font-bold uppercase ${
-              downloaded === true
-                ? "bg-dink-lime text-black"
-                : "bg-black text-white"
-            }`}
-            radius="full"
-            size="lg"
-            variant={downloaded === true ? "solid" : "bordered"}
-            onPress={() => setDownloaded(true)}
-          >
-            Yes
-          </Button>
-          <Button
-            as={NextLink}
-            className="h-12 border-white/20 bg-black px-8 font-bold uppercase text-white"
-            href="/test"
-            radius="full"
-            size="lg"
-            variant="bordered"
-          >
-            Not yet
-          </Button>
-        </div>
-
-        {downloaded ? (
-          <div className="rounded-3xl border border-white/10 bg-black/60 p-5 sm:p-8">
-            <p className="mb-6 text-default-500">
-              {spots?.full
-                ? "All 10 spots are taken."
-                : "Leave your name and the email you use in the app. We'll notify you there to pick a size."}
-            </p>
-            <OpenPlaySignupForm
-              spots={spots}
-              onSignedUp={() =>
-                setSpots((current) =>
-                  current
-                    ? {
-                        ...current,
-                        taken: current.taken + 1,
-                        spotsLeft: Math.max(0, current.spotsLeft - 1),
-                        full: current.spotsLeft - 1 <= 0,
-                      }
-                    : current,
-                )
-              }
-            />
-          </div>
-        ) : (
-          <p className="text-default-500">
-            Not yet? Get the app from the tester page, then come back and sign
-            up.
+        <div className="rounded-3xl border border-white/10 bg-black/60 p-5 sm:p-8">
+          <p className="mb-6 text-default-500">
+            {spots?.full
+              ? "All 10 spots are taken."
+              : "Enter the email you sign in with. We'll notify you in the app to pick a size."}
           </p>
-        )}
+          <OpenPlaySignupForm
+            spots={spots}
+            onSignedUp={() =>
+              setSpots((current) =>
+                current
+                  ? {
+                      ...current,
+                      taken: current.taken + 1,
+                      spotsLeft: Math.max(0, current.spotsLeft - 1),
+                      full: current.spotsLeft - 1 <= 0,
+                    }
+                  : current,
+              )
+            }
+          />
+        </div>
       </section>
     </DefaultLayout>
   );
