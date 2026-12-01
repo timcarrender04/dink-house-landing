@@ -520,6 +520,177 @@ Questions? ${BRAND.supportEmail}
 `;
 }
 
+const OPEN_PLAY_IMAGES = "https://market.thedinkhousepb.com/email/open-play";
+
+const OPEN_PLAY_STEPS = [
+  {
+    file: "step-1-type-your-email.png",
+    alt: "On the website, step 1. Tap the box and type the email you use in the app.",
+  },
+  {
+    file: "step-2-tap-the-green-button.png",
+    alt: "On the website, step 2. Tap the green button that says Sign up to test.",
+  },
+  {
+    file: "step-3-tap-sign-up.png",
+    alt: "In the app, step 1. Open the app and tap the green Sign up button.",
+  },
+  {
+    file: "step-4-tap-a-hoodie.png",
+    alt: "In the app, step 2. Tap the hoodie you want. Slide up to see all five.",
+  },
+  {
+    file: "step-5-tap-your-size.png",
+    alt: "In the app, step 3. Tap your size. S, M, L, XL, or XXL.",
+  },
+  {
+    file: "step-6-tap-save.png",
+    alt: "In the app, step 4. Tap the green button that says Save my hoodie.",
+  },
+] as const;
+
+export interface OpenPlayHoodieEmailData {
+  first_name: string;
+  spots_left: number;
+  site_url?: string;
+  unsubscribe_url?: string;
+  draft?: boolean;
+  tester?: boolean;
+}
+
+export function generateOpenPlayHoodieEmailHTML(
+  data: OpenPlayHoodieEmailData,
+): string {
+  const siteUrl = origin(data.site_url || BRAND.defaultSiteUrl);
+  const firstName = escapeHtml(data.first_name);
+  const spots = data.spots_left;
+  const spotsLine =
+    spots <= 0
+      ? "All 10 spots are taken."
+      : `${spots} of 10 spots are still open.`;
+  const draftNote = data.draft
+    ? `<p style="margin: 0 0 16px; font-family: ${fontStack()}; font-size: 15px; line-height: 1.5; color: ${BRAND.black}; background-color: ${BRAND.lime}; padding: 14px 16px;">This is a draft. It has not been sent to the list.</p>`
+    : "";
+  const unsubscribe = data.unsubscribe_url
+    ? `<p style="margin: 28px 0 0; font-family: ${fontStack()}; font-size: 12px; line-height: 1.5; color: ${BRAND.muted};">Don't want these updates? <a href="${escapeHtml(data.unsubscribe_url)}" style="color: ${BRAND.lime}; text-decoration: none;">Unsubscribe</a></p>`
+    : data.tester
+      ? `<p style="margin: 28px 0 0; font-family: ${fontStack()}; font-size: 12px; line-height: 1.5; color: ${BRAND.muted};">You're getting this because you asked to test the app. Reply to this email if you don't want test mail.</p>`
+      : "";
+
+  const bodyHtml = `
+    ${draftNote}
+    <p style="margin: 0 0 16px; font-family: ${fontStack()}; font-size: 18px; line-height: 1.6; color: ${BRAND.white};">
+      Hi ${firstName},
+    </p>
+    <p style="margin: 0 0 16px; font-family: ${fontStack()}; font-size: 18px; line-height: 1.6; color: ${BRAND.white};">
+      Ten players can help us test the app at open play. Each person gets one free hoodie. You pick the design and the size. Sizes are S, M, L, XL, and XXL. The play date is not set yet.
+    </p>
+    ${panel(
+      `<p style="margin: 0 0 14px; font-family: ${fontStack()}; font-size: 18px; line-height: 1.6; color: ${BRAND.white};"><strong style="color: ${BRAND.lime};">Automatic check-in.</strong> On a day you are signed up, the app can check you in when you get close to the club, about 150 meters away. It can do this even if the app is closed, once you allow location all the time. You can still show your code at the front desk.</p>
+      <p style="margin: 0; font-family: ${fontStack()}; font-size: 18px; line-height: 1.6; color: ${BRAND.white};"><strong style="color: ${BRAND.lime};">Dink House Level.</strong> This is your level at our club, from 2.0 to 5.0. Beginner is 2.0 to 2.9, Intermediate is 3.0 to 3.9, and Advanced is 4.0 to 5.0. It moves when you play doubles here, and the score matters, not just who won. We use it so you play with people near your level.</p>`,
+      "What you are helping us test",
+    )}
+    <p style="margin: 0 0 16px; font-family: ${fontStack()}; font-size: 18px; line-height: 1.6; color: ${BRAND.white};">
+      Come play, try the check-in, and tell us if your level on the app looks right after the games. That is the test.
+    </p>
+    ${panel(
+      `<p style="margin: 0; font-family: ${fontStack()}; font-size: 18px; line-height: 1.5; color: ${BRAND.white};">${escapeHtml(spotsLine)} One hoodie each.</p>`,
+      "Spots",
+    )}
+    <p style="margin: 0 0 8px; font-family: ${fontStack()}; font-size: 18px; line-height: 1.6; color: ${BRAND.white};">
+      There are two ways to sign up. Use the one that is easier for you.
+    </p>
+    <p style="margin: 24px 0 0; font-family: ${displayStack()}; font-size: 28px; letter-spacing: 1px; color: ${BRAND.lime}; text-transform: uppercase;">
+      On the website
+    </p>
+    <p style="margin: 8px 0 0; font-family: ${fontStack()}; font-size: 18px; line-height: 1.6; color: ${BRAND.white};">
+      Open <a href="${siteUrl}/open-play" style="color: ${BRAND.lime};">thedinkhousepb.com/open-play</a> on your phone. Then follow the two pictures.
+    </p>
+    ${OPEN_PLAY_STEPS.slice(0, 2).map((step) => emailPhoto(`${OPEN_PLAY_IMAGES}/${step.file}`, step.alt)).join("")}
+    <p style="margin: 8px 0 0; font-family: ${displayStack()}; font-size: 28px; letter-spacing: 1px; color: ${BRAND.lime}; text-transform: uppercase;">
+      No app yet
+    </p>
+    <p style="margin: 8px 0 16px; font-family: ${fontStack()}; font-size: 18px; line-height: 1.6; color: ${BRAND.white};">
+      If you have not downloaded the app, sign up to be a tester first. Open <a href="${siteUrl}/test" style="color: ${BRAND.lime};">thedinkhousepb.com/test</a>, then install it on your phone. After that, come back and follow the pictures below.
+    </p>
+    <p style="margin: 8px 0 0; font-family: ${displayStack()}; font-size: 28px; letter-spacing: 1px; color: ${BRAND.lime}; text-transform: uppercase;">
+      In the app
+    </p>
+    <p style="margin: 8px 0 0; font-family: ${fontStack()}; font-size: 18px; line-height: 1.6; color: ${BRAND.white};">
+      When the app is on your phone, open it and follow these four pictures.
+    </p>
+    ${OPEN_PLAY_STEPS.slice(2).map((step) => emailPhoto(`${OPEN_PLAY_IMAGES}/${step.file}`, step.alt)).join("")}
+    <p style="margin: 8px 0 0; font-family: ${fontStack()}; font-size: 18px; line-height: 1.6; color: ${BRAND.white};">
+      See you on the courts,<br />
+      <strong style="color: ${BRAND.lime};">The Dink House Team</strong>
+    </p>
+    ${unsubscribe}
+  `;
+
+  return renderDinkHouseEmail({
+    siteUrl,
+    preheader: `Help us test automatic check-in and your Dink House Level. ${spotsLine}`,
+    eyebrow: data.draft ? "Draft" : "Open play testers",
+    heading: "🚨 App testers wanted. First 10 get a free hoodie.",
+    bodyHtml,
+    cta: { label: "Sign up on the website", href: `${siteUrl}/open-play` },
+  });
+}
+
+export function generateOpenPlayHoodieEmailText(
+  data: OpenPlayHoodieEmailData,
+): string {
+  const siteUrl = origin(data.site_url || BRAND.defaultSiteUrl);
+  const spots =
+    data.spots_left <= 0
+      ? "All 10 spots are taken."
+      : `${data.spots_left} of 10 spots are still open.`;
+  const draft = data.draft
+    ? "DRAFT. This has not been sent to the list.\n\n"
+    : "";
+
+  return `THE DINK HOUSE
+${BRAND.tagline}
+
+${draft}Hi ${data.first_name},
+
+Ten players can help us test the app at open play. Each person gets one free hoodie. You pick the design and the size. Sizes are S, M, L, XL, and XXL. The play date is not set yet.
+
+WHAT YOU ARE HELPING US TEST
+Automatic check-in. On a day you are signed up, the app can check you in when you get close to the club, about 150 meters away. It can do this even if the app is closed, once you allow location all the time. You can still show your code at the front desk.
+
+Dink House Level. This is your level at our club, from 2.0 to 5.0. Beginner is 2.0 to 2.9, Intermediate is 3.0 to 3.9, and Advanced is 4.0 to 5.0. It moves when you play doubles here, and the score matters, not just who won. We use it so you play with people near your level.
+
+Come play, try the check-in, and tell us if your level on the app looks right after the games. That is the test.
+
+${spots} One hoodie each.
+
+ON THE WEBSITE
+Open ${siteUrl}/open-play on your phone.
+1. Tap the box and type the email you use in the app.
+2. Tap the green button that says Sign up to test.
+
+NO APP YET
+If you have not downloaded the app, sign up to be a tester first: ${siteUrl}/test
+Install it on your phone, then come back to the steps below.
+
+IN THE APP
+1. Open the app and tap the green Sign up button.
+2. Tap the hoodie you want. Slide your finger up to see all 5.
+3. Tap your size. S, M, L, XL, or XXL.
+4. Tap the green button that says Save my hoodie.
+
+Sign up: ${siteUrl}/open-play
+Questions? ${BRAND.supportEmail}
+${
+  data.unsubscribe_url
+    ? `Unsubscribe: ${data.unsubscribe_url}\n`
+    : data.tester
+      ? "You're getting this because you asked to test the app. Reply if you don't want test mail.\n"
+      : ""
+}`;
+}
+
 export function generateContributionEmailText(
   data: ContributionEmailData,
 ): string {
